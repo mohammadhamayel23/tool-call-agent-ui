@@ -2,7 +2,7 @@
 
 **Live demo:** https://mohammadhamayel23.github.io/tool-call-agent-ui/ (mock mode, no model behind it)
 
-![The chat showing a declined request and an invalid reply](docs/screenshot.png)
+![The chat in mock mode, before any request](docs/screenshot.png)
 
 This is a small React + TypeScript web app for my fine-tuned tool-calling model,
 [tool-call-agent](https://github.com/mohammadhamayel23/tool-call-agent), which I started during an
