@@ -1,18 +1,18 @@
+import { strings } from "../strings";
+
 interface Props {
-  examples: string[];
-  disabled: boolean;
+  examples: readonly string[];
   onPick: (text: string) => void;
 }
 
-export default function ExamplePrompts({ examples, disabled, onPick }: Props) {
+export default function ExamplePrompts({ examples, onPick }: Props) {
   return (
-    <div className="examples" aria-label="Example requests">
+    <div className="examples" role="group" aria-label={strings.examplesLabel}>
       {examples.map((text) => (
         <button
           key={text} // React needs a stable key to track list items
           type="button"
           className="chip"
-          disabled={disabled}
           onClick={() => onPick(text)}
         >
           {text}

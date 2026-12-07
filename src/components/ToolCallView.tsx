@@ -1,3 +1,4 @@
+import { strings } from "../strings";
 import type { ParsedOutput } from "../types";
 
 interface Props {
@@ -14,7 +15,7 @@ export default function ToolCallView({ result }: Props) {
   return (
     <div className="toolcall">
       <span className={valid ? "badge badge-ok" : "badge badge-bad"}>
-        {valid ? "Valid JSON" : "Invalid JSON"}
+        {valid ? strings.validJson : strings.invalidJson}
       </span>
 
       {/* Valid: pretty-print the parsed object. Invalid: show exactly what the model said. */}
@@ -26,7 +27,7 @@ export default function ToolCallView({ result }: Props) {
         <table className="params">
           <tbody>
             <tr>
-              <th scope="row">tool</th>
+              <th scope="row">{strings.toolRow}</th>
               <td>{toolCall.tool}</td>
             </tr>
             {Object.entries(toolCall.parameters).map(([key, value]) => (
@@ -39,9 +40,7 @@ export default function ToolCallView({ result }: Props) {
         </table>
       )}
 
-      {valid && toolCall?.tool === "none" && (
-        <p className="note">The agent declined this request instead of guessing.</p>
-      )}
+      {valid && toolCall?.tool === "none" && <p className="note">{strings.declinedNote}</p>}
       {!valid && error && <p className="note note-bad">{error}</p>}
     </div>
   );

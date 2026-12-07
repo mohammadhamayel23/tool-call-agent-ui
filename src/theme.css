@@ -1,0 +1,85 @@
+/* The one place for colours, sizes, spacing and fonts. App.css only uses these variables. */
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Monochrome: near-black is the only accent. Green and red only carry meaning. */
+  --color-page: #efefec;
+  --color-panel: #fafaf9;
+  --color-surface: #ffffff;
+  --color-muted-bg: #f4f4f1;
+  --color-hover: #ececea;
+  --color-text: #1a1a18;
+  --color-text-muted: #76766f;
+  --color-border: #e4e4e0;
+  --color-border-strong: #d6d6d0;
+  --color-strong: #1a1a18;
+  --color-on-strong: #ffffff;
+  --color-focus-ring: #e6e6e2;
+  --color-success: #3c8a4d;
+  --color-success-text: #2f6b3c;
+  --color-danger: #9c2b2b;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-tail: 6px;
+  --radius-pill: 999px;
+
+  --font-size-sm: 0.75rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 0.9375rem;
+  --font-size-code: 0.75rem;
+  --font-size-input: 1rem; /* 16px stops iOS Safari from zooming in on focus */
+  --weight-medium: 500;
+  --line-height: 1.5;
+  --line-height-code: 1.6;
+
+  --content-width: 720px;
+  --bubble-max-width: 85%;
+  --label-column: 96px;
+  --control-height: 36px;
+  --icon-size: 18px;
+  --dot-size: 6px;
+  --border-width: 1px;
+  --focus-ring-width: 4px;
+  --focus-outline: 2px;
+  --progress-height: 2px;
+  --progress-bar-width: 30%;
+  --progress-duration: 1.2s;
+  --switch-width: 30px;
+  --switch-height: 18px;
+  --switch-knob: 14px;
+  --switch-gap: 2px;
+  --transition: 150ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #111110;
+    --color-panel: #171716;
+    --color-surface: #1e1e1c;
+    --color-muted-bg: #252523;
+    --color-hover: #2c2c2a;
+    --color-text: #ececea;
+    --color-text-muted: #9b9b94;
+    --color-border: #2c2c2a;
+    --color-border-strong: #3a3a37;
+    --color-strong: #ececea;
+    --color-on-strong: #141413;
+    --color-focus-ring: #2a2a28;
+    --color-success: #5fb174;
+    --color-success-text: #8fd0a1;
+    --color-danger: #f0a0a0;
+  }
+}

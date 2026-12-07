@@ -1,32 +1,27 @@
 import { useEffect, useRef } from "react";
+import { strings } from "../strings";
 import type { Message } from "../types";
 import MessageBubble from "./MessageBubble";
 
 interface Props {
   messages: Message[];
-  loading: boolean;
 }
 
-export default function ChatWindow({ messages, loading }: Props) {
+export default function ChatWindow({ messages }: Props) {
   // A ref points at a real DOM element, outside React's render cycle.
   const endRef = useRef<HTMLDivElement>(null);
 
-  // Effect: runs AFTER render whenever messages or loading change.
+  // Effect: runs AFTER render whenever the message list changes.
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+  }, [messages]);
 
   return (
-    <div className="chat" role="log" aria-live="polite">
-      {messages.length === 0 && !loading && (
-        <p className="empty">
-          Type a request below, or tap an example. Try “broken” to see an invalid reply.
-        </p>
-      )}
+    <div className="chat" role="log" aria-live="polite" aria-label={strings.chatLabel}>
+      {messages.length === 0 && <p className="empty">{strings.emptyChat}</p>}
       {messages.map((m) => (
         <MessageBubble key={m.id} message={m} />
       ))}
-      {loading && <div className="bubble bubble-agent typing">Agent is thinking…</div>}
       <div ref={endRef} />
     </div>
   );
