@@ -1,3 +1,4 @@
+import { strings } from "./strings";
 import type { ParsedOutput, ToolCall } from "./types";
 
 // Finds the first complete {...} block in text by counting braces.
@@ -39,18 +40,16 @@ export function parseToolCall(raw: string): ParsedOutput {
   });
 
   const jsonText = extractJsonObject(raw);
-  if (jsonText === null) return fail("No complete JSON object found in the output.");
+  if (jsonText === null) return fail(strings.parse.noObject);
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
   } catch (e) {
-    return fail(`JSON.parse failed: ${e instanceof Error ? e.message : String(e)}`);
+    return fail(strings.parse.syntax(e instanceof Error ? e.message : String(e)));
   }
 
-  if (!isToolCall(parsed)) {
-    return fail('JSON is valid but is missing a string "tool" or an object "parameters".');
-  }
+  if (!isToolCall(parsed)) return fail(strings.parse.wrongShape);
 
   return { raw, valid: true, toolCall: parsed, error: null };
 }

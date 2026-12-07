@@ -1,181 +1,339 @@
-:root {
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --text: #1c2030;
-  --muted: #6b7288;
-  --border: #e1e4ee;
-  --accent: #4f46e5;
-  --ok-bg: #dcfce7;
-  --ok-text: #166534;
-  --bad-bg: #fee2e2;
-  --bad-text: #991b1b;
-  --code-bg: #0f172a;
-  --code-text: #e2e8f0;
-  color-scheme: light dark;
+* {
+  box-sizing: border-box;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1220;
-    --surface: #1a1e30;
-    --text: #e8eaf5;
-    --muted: #98a0bb;
-    --border: #2b3150;
-    --accent: #818cf8;
-    --ok-bg: #14532d;
-    --ok-text: #bbf7d0;
-    --bad-bg: #7f1d1d;
-    --bad-text: #fecaca;
-  }
-}
-
-* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
+  background: var(--color-page);
+  color: var(--color-text);
 }
 
-/* Full-height column: header, scrolling chat, then controls pinned at the bottom. */
+/* Full-height column: header, loading line, scrolling chat, then the composer. */
 .app {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  max-width: 760px;
+  max-width: var(--content-width);
   margin: 0 auto;
-  padding: 0 12px;
+  background: var(--color-panel);
+  border-left: var(--border-width) solid var(--color-border);
+  border-right: var(--border-width) solid var(--color-border);
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 14px 4px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
 }
-.header h1 { margin: 0; font-size: 1.25rem; }
-.subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.85rem; }
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-medium);
+}
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
 
+/* Mock mode switch: a styled checkbox, so keyboard and screen readers still work. */
 .toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;
 }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+.switch {
+  appearance: none;
+  position: relative;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: var(--switch-gap);
+  left: var(--switch-gap);
+  width: var(--switch-knob);
+  height: var(--switch-knob);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition: transform var(--transition);
+}
+.switch:checked {
+  background: var(--color-strong);
+}
+.switch:checked::after {
+  transform: translateX(calc(var(--switch-width) - var(--switch-knob) - 2 * var(--switch-gap)));
+}
+
+/* Loading: a thin line, no spinner. */
+.progress {
+  flex-shrink: 0;
+  height: var(--progress-height);
+  background: var(--color-hover);
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  width: var(--progress-bar-width);
+  border-radius: var(--progress-height);
+  background: var(--color-strong);
+  animation: slide var(--progress-duration) ease-in-out infinite;
+}
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.notice {
+  flex-shrink: 0;
+  margin: var(--space-3) var(--space-5) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-muted-bg);
+  font-size: var(--font-size-sm);
+}
 
 .chat {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 8px 2px;
+  gap: var(--space-3);
+  padding: var(--space-5);
 }
-.empty { color: var(--muted); text-align: center; margin: auto; padding: 0 16px; }
+.empty {
+  margin: auto;
+  color: var(--color-text-muted);
+  text-align: center;
+}
 
 .bubble {
-  max-width: 92%;
-  padding: 10px 14px;
-  border-radius: 16px;
-  line-height: 1.4;
+  max-width: var(--bubble-max-width);
   overflow-wrap: anywhere;
 }
 .bubble-user {
   align-self: flex-end;
-  background: var(--accent);
-  color: #fff;
-  border-bottom-right-radius: 4px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-tail) var(--radius-xl);
+  background: var(--color-strong);
+  color: var(--color-on-strong);
 }
 .bubble-agent {
   align-self: flex-start;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 4px;
-  width: 92%;
+  width: 100%;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-tail);
+  background: var(--color-surface);
 }
-.typing { color: var(--muted); font-style: italic; width: auto; }
 
-.toolcall { display: flex; flex-direction: column; gap: 8px; }
+.toolcall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
 
+/* Valid / Invalid: a small dot and a label. */
 .badge {
-  align-self: flex-start;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
 }
-.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-.badge-bad { background: var(--bad-bg); color: var(--bad-text); }
+.badge::before {
+  content: "";
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge-ok {
+  color: var(--color-success-text);
+}
+.badge-bad {
+  color: var(--color-danger);
+}
 
 .code {
   margin: 0;
-  padding: 10px 12px;
-  background: var(--code-bg);
-  color: var(--code-text);
-  border-radius: 10px;
-  font: 0.82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  overflow-x: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-muted-bg);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  font-variant-numeric: tabular-nums;
   white-space: pre-wrap;
   word-break: break-word;
+  overflow-x: auto;
 }
 
-.params { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
-.params th, .params td {
+.params {
+  border-collapse: collapse;
+  font-size: var(--font-size-md);
+}
+.params th,
+.params td {
+  padding: var(--space-1) 0;
   text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--border);
+  vertical-align: top;
 }
-.params th { color: var(--muted); font-weight: 500; width: 35%; }
-
-.note { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.note-bad { color: var(--bad-text); }
-
-.error {
-  background: var(--bad-bg);
-  color: var(--bad-text);
-  padding: 10px 14px;
-  border-radius: 10px;
-  margin: 6px 0;
-  font-size: 0.9rem;
+.params th {
+  width: var(--label-column);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+.params td {
+  font-variant-numeric: tabular-nums;
 }
 
-.examples { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+.note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.note-bad {
+  color: var(--color-danger);
+}
+
+/* Composer: example chips, then the input with the send arrow inside it. */
+.composer {
+  flex-shrink: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-3);
+}
 .chip {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
   cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
 }
-.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
 
-.input-bar { display: flex; gap: 8px; padding: 4px 0 14px; }
+.input-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+.input-bar:focus-within {
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+.input-bar.is-invalid {
+  border-color: var(--color-danger);
+}
 .input-bar input {
   flex: 1;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 16px; /* 16px stops iOS Safari from zooming in on focus */
-}
-.input-bar button {
-  padding: 0 18px;
+  min-height: var(--control-height);
+  padding: 0;
   border: none;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-input);
+}
+
+/* Send: just the arrow. A soft background shows on hover. */
+.send-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.send-button:hover {
+  background: var(--color-hover);
+}
+.send-button[aria-busy="true"] {
+  color: var(--color-text-muted);
+}
+.send-button svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--space-1) 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.link-button {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible {
+  outline: var(--focus-outline) solid var(--color-strong);
+  outline-offset: var(--focus-outline);
+}
+.input-bar input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  .progress-bar {
+    width: 100%;
+    animation: none;
+  }
+}

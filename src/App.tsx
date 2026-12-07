@@ -1,21 +1,24 @@
 import { useState } from "react";
 import { useChat } from "./hooks/useChat";
+import { strings } from "./strings";
 import ChatWindow from "./components/ChatWindow";
+import ErrorNotice from "./components/ErrorNotice";
 import ExamplePrompts from "./components/ExamplePrompts";
 import InputBar from "./components/InputBar";
-
-const EXAMPLES = [
-  "Charge 50 to line 9",
-  "What's the status of line 34?",
-  "Emergency stop line 112",
-  "Check the status of my line", // no line id: the agent should decline
-];
+import LoadingBar from "./components/LoadingBar";
 
 export default function App() {
-  const { messages, loading, error, mock, setMock, send } = useChat();
-  // Clicking an example fills the input box (it doesn't send), so you can edit first.
+  const { messages, loading, error, mock, setMock, send, clearError, offline } = useChat();
+  // The text box lives here so the example buttons and the Send button share it.
   const [draft, setDraft] = useState("");
 
+  // Editing the text (or picking an example) dismisses the old error.
+  function changeDraft(value: string) {
+    setDraft(value);
+    clearError();
+  }
+
+  // Also used by "Try again": the text is still in the box, so it sends it again.
   async function handleSend(): Promise<void> {
     const ok = await send(draft);
     if (ok) setDraft(""); // clear ONLY on success
@@ -25,34 +28,45 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div>
-          <h1>Tool-Call Agent</h1>
-          <p className="subtitle">Plain English in, JSON tool call out</p>
+          <h1 className="title">{strings.appTitle}</h1>
+          <p className="subtitle">{strings.appSubtitle}</p>
         </div>
         <label className="toggle">
           <input
             type="checkbox"
+            role="switch"
+            className="switch"
             checked={mock}
-            onChange={(e) => setMock(e.target.checked)}
+            onChange={(e) => {
+              setMock(e.target.checked);
+              clearError();
+            }}
           />
-          <span>Mock mode</span>
+          <span>{strings.mockMode}</span>
         </label>
       </header>
 
-      <ChatWindow messages={messages} loading={loading} />
+      <LoadingBar active={loading} />
+      {offline && <p className="notice">{strings.offlineNotice}</p>}
 
-      {error && (
-        <div className="error" role="alert">
-          {error}
-        </div>
-      )}
+      <ChatWindow messages={messages} />
 
-      <ExamplePrompts examples={EXAMPLES} disabled={loading} onPick={setDraft} />
-      <InputBar
-        value={draft}
-        onChange={setDraft}
-        onSend={handleSend}
-        disabled={loading}
-      />
+      <div className="composer">
+        <ExamplePrompts examples={strings.examples} onPick={changeDraft} />
+        <InputBar
+          value={draft}
+          onChange={changeDraft}
+          onSend={handleSend}
+          busy={loading}
+          invalid={error !== null}
+        />
+        {error && (
+          <ErrorNotice
+            message={error.message}
+            onRetry={error.retryable ? handleSend : undefined}
+          />
+        )}
+      </div>
     </div>
   );
 }
