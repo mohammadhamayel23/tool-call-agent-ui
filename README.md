@@ -1,5 +1,9 @@
 # tool-call-agent-ui: a chat interface for a tool-calling LLM
 
+**Live demo:** https://mohammadhamayel23.github.io/tool-call-agent-ui/ (mock mode, no model behind it)
+
+![The chat showing a declined request and an invalid reply](docs/screenshot.png)
+
 This is a small React + TypeScript web app for my fine-tuned tool-calling model,
 [tool-call-agent](https://github.com/mohammadhamayel23/tool-call-agent), which I started during an
 internship at Orange Jordan. You type a plain request like "Charge 50 to line 9", and the app shows
@@ -34,6 +38,10 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm run build` type-checks the code and makes a production build.
+
+## Deployment
+
+The live demo is built and published by a GitHub Actions workflow (`.github/workflows/deploy.yml`) every time `main` changes. It runs `npm ci` and `npm run build`, then publishes the `dist` folder to GitHub Pages. The same repo is also deployed on Vercel.
 
 ## Mock mode
 
